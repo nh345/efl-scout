@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EFL Digital Health Scout</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff;
+    --bg-secondary: #f7f7f5;
+    --bg-tertiary: #f0efe9;
+    --text: #1a1a18;
+    --text-secondary: #6b6b67;
+    --border: rgba(0,0,0,0.12);
+    --border-mid: rgba(0,0,0,0.2);
+    --blue-light: #E6F1FB;
+    --blue-dark: #0C447C;
+    --blue-mid: #378ADD;
+    --green-light: #EAF3DE;
+    --green-dark: #3B6D11;
+    --green-mid: #639922;
+    --amber-light: #FAEEDA;
+    --amber-dark: #854F0B;
+    --amber-mid: #EF9F27;
+    --red-light: #FCEBEB;
+    --red-dark: #A32D2D;
+    --red-mid: #E24B4A;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1a;
+      --bg-secondary: #252523;
+      --bg-tertiary: #2e2e2b;
+      --text: #f0efe9;
+      --text-secondary: #9e9e98;
+      --border: rgba(255,255,255,0.1);
+      --border-mid: rgba(255,255,255,0.2);
+      --blue-light: #042C53;
+      --blue-dark: #B5D4F4;
+      --blue-mid: #378ADD;
+      --green-light: #173404;
+      --green-dark: #C0DD97;
+      --green-mid: #639922;
+      --amber-light: #412402;
+      --amber-dark: #FAC775;
+      --amber-mid: #EF9F27;
+      --red-light: #501313;
+      --red-dark: #F7C1C1;
+      --red-mid: #E24B4A;
+    }
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg-tertiary);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+
+  .container {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .header {
+    margin-bottom: 2rem;
+  }
+
+  .efl-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--blue-light);
+    color: var(--blue-dark);
+    border-radius: 4px;
+    padding: 3px 9px;
+    margin-bottom: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .header h1 {
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .header p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  .card {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .card-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 10px;
+  }
+
+  .api-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .api-row input {
+    flex: 1;
+    font-size: 13px;
+    font-family: monospace;
+    padding: 0 12px;
+    height: 36px;
+    border-radius: var(--radius-md);
+    border: 0.5px solid var(--border-mid);
+    background: var(--bg-secondary);
+    color: var(--text);
+    outline: none;
+  }
+
+  .api-row input:focus {
+    border-color: var(--blue-mid);
+    box-shadow: 0 0 0 2px rgba(55,138,221,0.15);
+  }
+
+  .api-hint {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 8px;
+    line-height: 1.5;
+  }
+
+  .field-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+  }
+
+  .name-input {
+    width: 100%;
+    font-size: 14px;
+    padding: 0 12px;
+    height: 38px;
+    border-radius: var(--radius-md);
+    border: 0.5px solid var(--border-mid);
+    background: var(--bg-secondary);
+    color: var(--text);
+    outline: none;
+    margin-bottom: 1rem;
+  }
+
+  .name-input:focus {
+    border-color: var(--blue-mid);
+    box-shadow: 0 0 0 2px rgba(55,138,221,0.15);
+  }
+
+  textarea {
+    width: 100%;
+    font-size: 13px;
+    padding: 12px;
+    border-radius: var(--radius-md);
+    border: 0.5px solid var(--border-mid);
+    background: var(--bg-secondary);
+    color: var(--text);
+    outline: none;
+    resize: vertical;
+    font-family: inherit;
+    line-height: 1.6;
+    min-height: 180px;
+  }
+
+  textarea:focus {
+    border-color: var(--blue-mid);
+    box-shadow: 0 0 0 2px rgba(55,138,221,0.15);
+  }
+
+  .hint {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 8px;
+    line-height: 1.6;
+  }
+
+  .scout-btn {
+    margin-top: 1rem;
+    width: 100%;
+    height: 42px;
+    border-radius: var(--radius-md);
+    border: 0.5px solid var(--border-mid);
+    background: var(--text);
+    color: var(--bg);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+
+  .scout-btn:hover { opacity: 0.85; }
+  .scout-btn:active { transform: scale(0.99); }
+  .scout-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .loading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 1.25rem;
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-top: 1rem;
+  }
+
+  .spinner {
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--border-mid);
+    border-top-color: var(--blue-mid);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .error-box {
+    padding: 1rem 1.25rem;
+    background: var(--red-light);
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    color: var(--red-dark);
+    margin-top: 1rem;
+    line-height: 1.6;
+  }
+
+  .report {
+    margin-top: 1rem;
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .report-header {
+    padding: 1.25rem;
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .startup-name {
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .tagline {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-top: 5px;
+    line-height: 1.5;
+  }
+
+  .verdict-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .verdict-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 4px;
+  }
+
+  .verdict-invite { background: var(--green-light); color: var(--green-dark); }
+  .verdict-watch { background: var(--amber-light); color: var(--amber-dark); }
+  .verdict-pass { background: var(--red-light); color: var(--red-dark); }
+
+  .overall-score {
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .scores-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .score-item {
+    padding: 1rem 1.25rem;
+    border-bottom: 0.5px solid var(--border);
+    border-right: 0.5px solid var(--border);
+  }
+
+  .score-item:nth-child(even) { border-right: none; }
+  .score-item:nth-last-child(-n+2) { border-bottom: none; }
+
+  .score-label {
+    font-size: 11px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 7px;
+    font-weight: 600;
+  }
+
+  .score-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .score-bar-bg {
+    flex: 1;
+    height: 4px;
+    background: var(--bg-secondary);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .score-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.6s ease;
+  }
+
+  .score-num {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    min-width: 32px;
+    text-align: right;
+  }
+
+  .score-note {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 6px;
+    line-height: 1.5;
+  }
+
+  .flags-row {
+    padding: 1rem 1.25rem;
+    border-top: 0.5px solid var(--border);
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .flag {
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-weight: 500;
+  }
+
+  .flag-strength { background: var(--green-light); color: var(--green-dark); }
+  .flag-gap { background: var(--amber-light); color: var(--amber-dark); }
+
+  .section {
+    padding: 1rem 1.25rem;
+    border-top: 0.5px solid var(--border);
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+  }
+
+  .section-text {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.7;
+  }
+
+  .data-gaps-section {
+    background: var(--bg-secondary);
+  }
+
+  .history-section {
+    margin-top: 1.5rem;
+  }
+
+  .history-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 10px;
+  }
+
+  .history-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .history-chip {
+    font-size: 12px;
+    padding: 5px 12px;
+    border: 0.5px solid var(--border-mid);
+    border-radius: 4px;
+    cursor: pointer;
+    color: var(--text-secondary);
+    background: var(--bg);
+  }
+
+  .history-chip:hover {
+    background: var(--bg-secondary);
+    color: var(--text);
+  }
+
+  .key-saved {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--green-dark);
+    background: var(--green-light);
+    border-radius: 4px;
+    padding: 3px 8px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="efl-tag">Endless Frontier Labs — NYU Stern</div>
+    <h1>Digital Health Startup Scout</h1>
+    <p>Paste whatever you've found about a startup — website copy, a LinkedIn bio, founder notes, pitch description. The tool scores it against EFL's Digital Health evaluation criteria.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Anthropic API key</div>
+    <div class="api-row">
+      <input type="password" id="apiKey" placeholder="sk-ant-..." />
+      <button class="history-chip" onclick="saveKey()" style="height:36px;white-space:nowrap;">Save key</button>
+    </div>
+    <div class="api-hint" id="keyStatus">Your key is stored in your browser only and never uploaded anywhere.</div>
+  </div>
+
+  <div class="card">
+    <div class="field-label">Startup name</div>
+    <input type="text" class="name-input" id="nameInput" placeholder="e.g. CareThread" />
+
+    <div class="field-label">What you know about them</div>
+    <textarea id="infoInput" placeholder="Paste anything here — their website's about page, a LinkedIn post from the founder, a description from a startup directory, notes from a conversation, a paragraph from their pitch deck. The more detail, the better the scorecard."></textarea>
+    <div class="hint">Good inputs: problem they're solving · what the product does · who the founders are · who their customers are · any traction (users, pilots, letters of intent) · funding status · regulatory or reimbursement angle.</div>
+
+    <button class="scout-btn" id="scoutBtn" onclick="runScout()">Generate EFL scorecard</button>
+  </div>
+
+  <div id="status"></div>
+  <div id="reportContainer"></div>
+  <div id="historySection" style="display:none">
+    <div class="history-section">
+      <div class="history-label">Previously scouted</div>
+      <div class="history-chips" id="historyChips"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const history = [];
+const historyData = {};
+
+window.addEventListener('DOMContentLoaded', () => {
+  const saved = localStorage.getItem('efl_api_key');
+  if (saved) {
+    document.getElementById('apiKey').value = saved;
+    document.getElementById('keyStatus').innerHTML = '<span class="key-saved">✓ Key loaded from browser storage</span>';
+  }
+});
+
+function saveKey() {
+  const key = document.getElementById('apiKey').value.trim();
+  if (!key) return;
+  localStorage.setItem('efl_api_key', key);
+  document.getElementById('keyStatus').innerHTML = '<span class="key-saved">✓ Key saved to browser storage</span>';
+}
+
+function getBarColor(score) {
+  if (score >= 8) return '#639922';
+  if (score >= 6) return '#378ADD';
+  if (score >= 4) return '#EF9F27';
+  return '#E24B4A';
+}
+
+function getVerdictClass(v) {
+  if (v.toLowerCase().includes('invite')) return 'verdict-invite';
+  if (v.toLowerCase().includes('watch')) return 'verdict-watch';
+  return 'verdict-pass';
+}
+
+function addToHistory(name, report) {
+  if (!history.includes(name)) {
+    history.unshift(name);
+    historyData[name] = report;
+    renderHistory();
+  }
+}
+
+function renderHistory() {
+  if (!history.length) return;
+  document.getElementById('historySection').style.display = 'block';
+  document.getElementById('historyChips').innerHTML = history.map(n =>
+    `<span class="history-chip" onclick="showReport(historyData['${n}'])">${n}</span>`
+  ).join('');
+}
+
+async function runScout() {
+  const apiKey = document.getElementById('apiKey').value.trim();
+  const name = document.getElementById('nameInput').value.trim();
+  const info = document.getElementById('infoInput').value.trim();
+
+  if (!apiKey) {
+    document.getElementById('status').innerHTML = '<div class="error-box"><strong>Missing API key.</strong> Paste your Anthropic API key above and click Save key.</div>';
+    return;
+  }
+  if (!info) {
+    document.getElementById('status').innerHTML = '<div class="error-box">Paste some information about the startup first.</div>';
+    return;
+  }
+
+  const btn = document.getElementById('scoutBtn');
+  const status = document.getElementById('status');
+  const container = document.getElementById('reportContainer');
+
+  btn.disabled = true;
+  btn.textContent = 'Generating scorecard...';
+  container.innerHTML = '';
+  status.innerHTML = '<div class="loading"><div class="spinner"></div><span>Analyzing against EFL Digital Health criteria…</span></div>';
+
+  const systemPrompt = `You are a senior venture analyst at Endless Frontier Labs (EFL), NYU Stern's top-ranked accelerator for early-stage science and technology startups. EFL's Digital Health track targets pre-Series A startups using software, data, AI/ML, or connected devices to improve healthcare access, delivery, and outcomes — spanning clinical operations, care navigation and delivery, clinical decision support, data infrastructure, and digitally-enabled diagnostics.
+
+You will receive raw, unstructured information about a startup — website copy, LinkedIn bios, pitch descriptions, founder notes, anything. Your job is to evaluate it as an EFL analyst would, scoring across 7 criteria. If information is missing or unclear, note it honestly and reflect uncertainty in a lower score — do not fabricate details.
+
+Return ONLY valid JSON, no markdown, no backticks, no preamble:
+{
+  "startup_name": "Name (use input name if provided, otherwise infer)",
+  "tagline": "One crisp sentence: what they do and for whom",
+  "verdict": "Invite" | "Watch" | "Pass",
+  "overall_score": <1-10>,
+  "criteria": [
+    { "name": "Novelty & Science", "score": <1-10>, "note": "Is there a real technical or clinical innovation, or a wrapper on existing tools?" },
+    { "name": "Scalability", "score": <1-10>, "note": "Could this become a large company? Is the market big enough and the model repeatable?" },
+    { "name": "Stage Fit", "score": <1-10>, "note": "10 = ideal pre-Series A. Lower if too nascent (no product) or too mature (already raised Series A+)." },
+    { "name": "Clinical Validity", "score": <1-10>, "note": "Is there evidence — pilots, studies, clinical partnerships, outcomes data — that the product works?" },
+    { "name": "Commercial Pathway", "score": <1-10>, "note": "Who pays? Is reimbursement or a B2B sales motion realistic? Is go-to-market clear?" },
+    { "name": "Founder Profile", "score": <1-10>, "note": "Does the team have relevant domain expertise, clinical credibility, or technical depth?" },
+    { "name": "EFL Track Fit", "score": <1-10>, "note": "Fit with EFL Digital Health: clinical ops, care delivery/navigation, CDSS, data infrastructure, or digitally-enabled diagnostics?" }
+  ],
+  "strengths": ["2-3 word phrase", "2-3 word phrase"],
+  "gaps": ["2-3 word phrase", "2-3 word phrase"],
+  "data_gaps": "1-2 sentences on what key information was missing that would change this evaluation.",
+  "analyst_note": "2-3 sentences written as if sending to the EFL Digital Health director: what is compelling, what is the key risk, recommended action."
+}`;
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: [{ role: 'user', content: `Startup name: ${name || '(not provided)'}\n\nRaw information:\n${info}` }]
+      })
+    });
+
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error?.message || `API error ${response.status}`);
+
+    const fullText = data.content.filter(b => b.type === 'text').map(b => b.text).join('');
+    const clean = fullText.replace(/```json|```/g, '').trim();
+    const match = clean.match(/\{[\s\S]*\}/);
+    if (!match) throw new Error('Could not parse response. Try again.');
+    const r = JSON.parse(match[0]);
+
+    status.innerHTML = '';
+    addToHistory(r.startup_name || name || 'Unknown', r);
+    showReport(r);
+  } catch (err) {
+    status.innerHTML = `<div class="error-box"><strong>Error:</strong> ${err.message}</div>`;
+  }
+
+  btn.disabled = false;
+  btn.textContent = 'Generate EFL scorecard';
+}
+
+function showReport(r) {
+  const container = document.getElementById('reportContainer');
+  const verdictClass = getVerdictClass(r.verdict);
+  const verdictIcon = r.verdict === 'Invite' ? '✓' : r.verdict === 'Watch' ? '◎' : '✕';
+
+  const criteriaHTML = r.criteria.map((c, i) => {
+    const pct = (c.score / 10) * 100;
+    const color = getBarColor(c.score);
+    const isLastRow = i >= r.criteria.length - 2;
+    const isEven = i % 2 === 1;
+    return `<div class="score-item" style="${isLastRow ? 'border-bottom:none;' : ''}${isEven ? 'border-right:none;' : ''}">
+      <div class="score-label">${c.name}</div>
+      <div class="score-bar-row">
+        <div class="score-bar-bg"><div class="score-bar-fill" style="width:${pct}%;background:${color};"></div></div>
+        <div class="score-num">${c.score}/10</div>
+      </div>
+      <div class="score-note">${c.note}</div>
+    </div>`;
+  }).join('');
+
+  const strengthsHTML = (r.strengths || []).map(s => `<span class="flag flag-strength">↑ ${s}</span>`).join('');
+  const gapsHTML = (r.gaps || []).map(g => `<span class="flag flag-gap">? ${g}</span>`).join('');
+
+  container.innerHTML = `
+    <div class="report">
+      <div class="report-header">
+        <div class="startup-name">${r.startup_name}</div>
+        <div class="tagline">${r.tagline}</div>
+        <div class="verdict-row">
+          <span class="verdict-badge ${verdictClass}">${verdictIcon} ${r.verdict}</span>
+          <span class="overall-score">Overall: ${r.overall_score}/10</span>
+        </div>
+      </div>
+      <div class="scores-grid">${criteriaHTML}</div>
+      ${(r.strengths?.length || r.gaps?.length) ? `<div class="flags-row">${strengthsHTML}${gapsHTML}</div>` : ''}
+      ${r.data_gaps ? `<div class="section data-gaps-section"><div class="section-label">What's missing from your research</div><div class="section-text">${r.data_gaps}</div></div>` : ''}
+      <div class="section"><div class="section-label">Analyst note</div><div class="section-text">${r.analyst_note}</div></div>
+    </div>`;
+}
+</script>
+</body>
+</html>
